@@ -1,0 +1,22 @@
+# Optional NVIDIA GPU override for Docker Desktop (WSL2 + NVIDIA Container Toolkit)
+# Used automatically by scripts/bootstrap.ps1 when GPU support is detected, or manually:
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d
+
+services:
+  wyoming-whisper:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+  ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

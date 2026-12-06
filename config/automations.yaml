@@ -1,0 +1,13 @@
+- id: ollie_startup_reset
+  alias: "Ollie: Reset Status on Startup"
+  description: "Ensure Ollie starts in Idle state whenever Home Assistant boots."
+  triggers:
+    - trigger: homeassistant
+      event: start
+  actions:
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.ollie_status
+      data:
+        option: "Idle"
+  mode: single

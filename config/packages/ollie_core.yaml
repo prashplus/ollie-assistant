@@ -1,0 +1,71 @@
+# =============================================================================
+# Ollie Core Helpers & Host/API Integration Hooks
+# =============================================================================
+
+input_select:
+  ollie_status:
+    name: Ollie Status
+    options:
+      - Idle
+      - Listening
+      - Thinking
+      - Speaking
+      - Muted
+    initial: Idle
+    icon: mdi:robot-happy-outline
+
+  ollie_active_mode:
+    name: Ollie Active Mode
+    options:
+      - Normal
+      - Focus
+      - Sleep
+      - Away
+    initial: Normal
+    icon: mdi:tune-variant
+
+input_boolean:
+  ollie_voice_enabled:
+    name: Ollie Voice Pipeline Enabled
+    initial: true
+    icon: mdi:microphone
+
+  ollie_briefing_mode:
+    name: Ollie Concise Mode
+    initial: false
+    icon: mdi:text-short
+
+input_text:
+  ollie_last_command:
+    name: Ollie Last Voice Command
+    max: 255
+    initial: ""
+    icon: mdi:comment-text-outline
+
+shell_command:
+  ollie_ping_ollama: "curl -sf http://host.docker.internal:11434/api/tags > /dev/null"
+  ollie_log_event: "echo \"{{ now().isoformat() }} | {{ event | default('info') }}\" >> /config/ollie_events.log"
+
+rest_command:
+  ollie_ollama_generate:
+    url: "http://host.docker.internal:11434/api/generate"
+    method: POST
+    content_type: "application/json"
+    payload: >
+      {
+        "model": "{{ model | default('qwen3:8b') }}",
+        "prompt": "{{ prompt }}",
+        "stream": false
+      }
+
+  ollie_pc_action:
+    url: !secret pc_bridge_url
+    method: POST
+    headers:
+      x-api-key: !secret pc_bridge_api_key
+      Content-Type: "application/json"
+    payload: >
+      {
+        "action": "{{ action }}",
+        "args": {{ args | default('{}') }}
+      }

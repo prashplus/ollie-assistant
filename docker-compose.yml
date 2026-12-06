@@ -1,0 +1,101 @@
+services:
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:stable
+    container_name: ollie-homeassistant
+    restart: unless-stopped
+    ports:
+      - "${HA_PORT:-8123}:8123"
+    volumes:
+      - ./config:/config
+    environment:
+      - TZ=${TZ:-Asia/Kolkata}
+      - OLLAMA_HOST=${OLLAMA_HOST:-http://host.docker.internal:11434}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - wyoming-whisper
+      - wyoming-piper
+      - wyoming-openwakeword
+    networks:
+      - ollie-net
+
+  wyoming-whisper:
+    image: rhasspy/wyoming-whisper:latest
+    container_name: ollie-whisper
+    restart: unless-stopped
+    command:
+      - "--model"
+      - "${WHISPER_MODEL:-small-int8}"
+      - "--language"
+      - "${WHISPER_LANGUAGE:-en}"
+      - "--beam-size"
+      - "${WHISPER_BEAM:-1}"
+      - "--device"
+      - "${WHISPER_DEVICE:-cpu}"
+      - "--compute-type"
+      - "${WHISPER_COMPUTE_TYPE:-int8}"
+    ports:
+      - "${WHISPER_PORT:-10300}:10300"
+    volumes:
+      - whisper_data:/data
+    environment:
+      - TZ=${TZ:-Asia/Kolkata}
+    networks:
+      - ollie-net
+
+  wyoming-piper:
+    image: rhasspy/wyoming-piper:latest
+    container_name: ollie-piper
+    restart: unless-stopped
+    command:
+      - "--voice"
+      - "${PIPER_VOICE:-en_US-lessac-medium}"
+    ports:
+      - "${PIPER_PORT:-10200}:10200"
+    volumes:
+      - piper_data:/data
+    environment:
+      - TZ=${TZ:-Asia/Kolkata}
+    networks:
+      - ollie-net
+
+  wyoming-openwakeword:
+    image: rhasspy/wyoming-openwakeword:latest
+    container_name: ollie-openwakeword
+    restart: unless-stopped
+    command:
+      - "--preload-model"
+      - "${OPENWAKEWORD_MODEL:-hey_jarvis}"
+    ports:
+      - "${OPENWAKEWORD_PORT:-10400}:10400"
+    volumes:
+      - openwakeword_data:/data
+    environment:
+      - TZ=${TZ:-Asia/Kolkata}
+    networks:
+      - ollie-net
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollie-ollama
+    profiles:
+      - local-ollama
+    restart: unless-stopped
+    ports:
+      - "${OLLAMA_PORT:-11434}:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    environment:
+      - TZ=${TZ:-Asia/Kolkata}
+    networks:
+      - ollie-net
+
+volumes:
+  whisper_data:
+  piper_data:
+  openwakeword_data:
+  ollama_data:
+
+networks:
+  ollie-net:
+    driver: bridge

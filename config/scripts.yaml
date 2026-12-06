@@ -1,0 +1,39 @@
+# =============================================================================
+# Ollie Starter Voice-Triggered Scripts
+# Expose these to Assist in Settings -> Voice Assistants -> Expose.
+# =============================================================================
+
+ollie_system_status_check:
+  alias: "Ollie: System Status Check"
+  description: "Report Ollie's current status, active mode, and voice readiness."
+  icon: mdi:heart-pulse
+  sequence:
+    - action: input_text.set_value
+      target:
+        entity_id: input_text.ollie_last_command
+      data:
+        value: "System status check at {{ now().strftime('%H:%M') }}"
+    - action: system_log.write
+      data:
+        message: >
+          Ollie status check: mode={{ states('input_select.ollie_active_mode') }},
+          voice_enabled={{ states('input_boolean.ollie_voice_enabled') }}
+        level: info
+  mode: single
+
+ollie_morning_briefing:
+  alias: "Ollie: Morning Briefing"
+  description: "Run Ollie's morning briefing routine."
+  icon: mdi:weather-sunset-up
+  sequence:
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.ollie_active_mode
+      data:
+        option: "Normal"
+    - action: input_text.set_value
+      target:
+        entity_id: input_text.ollie_last_command
+      data:
+        value: "Morning briefing triggered at {{ now().strftime('%H:%M') }}"
+  mode: single

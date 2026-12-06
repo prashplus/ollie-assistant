@@ -1,0 +1,29 @@
+# Environment & Secrets (never commit!)
+.env
+*.env.local
+config/secrets.yaml
+secrets.yaml
+
+# Home Assistant Runtime State & Databases
+config/.storage/
+config/*.db
+config/*.db-shm
+config/*.db-wal
+config/*.db*
+config/*.log
+config/*.log.*
+config/.HA_VERSION
+config/.cloud/
+config/tts/
+config/deps/
+config/__pycache__/
+config/blueprints/
+*.db
+*.db-shm
+*.db-wal
+*.log
+
+# Backups & OS Artifacts
+backups/
+.DS_Store
+Thumbs.db

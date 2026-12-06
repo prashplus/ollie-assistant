@@ -1,0 +1,79 @@
+# =============================================================================
+# Ollie Voice Tools & Intent Scripts
+# Scripts here can be exposed directly as tools to the Assist LLM Agent.
+# =============================================================================
+
+intent_script:
+  OllieSetMode:
+    speech:
+      text: "Ollie is now in {{ mode }} mode."
+    action:
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.ollie_active_mode
+        data:
+          option: "{{ mode }}"
+
+  OllieSystemStatus:
+    speech:
+      text: >
+        Ollie is currently {{ states('input_select.ollie_status') }}
+        in {{ states('input_select.ollie_active_mode') }} mode.
+
+script:
+  ollie_set_focus_mode:
+    alias: "Ollie: Enable Focus Mode"
+    description: "Switch Ollie into Focus mode and enable concise responses."
+    icon: mdi:target
+    sequence:
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.ollie_active_mode
+        data:
+          option: "Focus"
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.ollie_briefing_mode
+    mode: single
+
+  ollie_set_normal_mode:
+    alias: "Ollie: Enable Normal Mode"
+    description: "Return Ollie to Normal mode with standard responses."
+    icon: mdi:check-circle-outline
+    sequence:
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.ollie_active_mode
+        data:
+          option: "Normal"
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.ollie_briefing_mode
+    mode: single
+
+  ollie_toggle_mute:
+    alias: "Ollie: Toggle Voice Mute"
+    description: "Toggle Ollie's voice pipeline on or off."
+    icon: mdi:microphone-off
+    sequence:
+      - action: input_boolean.toggle
+        target:
+          entity_id: input_boolean.ollie_voice_enabled
+      - choose:
+          - conditions:
+              - condition: state
+                entity_id: input_boolean.ollie_voice_enabled
+                state: "off"
+            sequence:
+              - action: input_select.select_option
+                target:
+                  entity_id: input_select.ollie_status
+                data:
+                  option: "Muted"
+        default:
+          - action: input_select.select_option
+            target:
+              entity_id: input_select.ollie_status
+            data:
+              option: "Idle"
+    mode: single

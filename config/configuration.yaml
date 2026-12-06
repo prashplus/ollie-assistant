@@ -1,0 +1,39 @@
+# =============================================================================
+# Ollie - Home Assistant Main Entrypoint
+# Keep this file minimal; add domain configs under config/packages/.
+# =============================================================================
+
+homeassistant:
+  name: Ollie
+  latitude: 12.9716
+  longitude: 77.5946
+  elevation: 920
+  time_zone: Asia/Kolkata
+  unit_system: metric
+  currency: INR
+  packages: !include_dir_named packages
+
+# Loads default integrations (frontend, mobile_app, assist_pipeline, etc.)
+default_config:
+
+# LAN & Mobile Companion App HTTP/WebSocket configuration
+http:
+  use_x_forwarded_for: true
+  trusted_proxies:
+    - 127.0.0.1
+    - ::1
+    - 10.0.0.0/8
+    - 172.16.0.0/12
+    - 192.168.0.0/16
+  cors_allowed_origins:
+    - http://localhost:8123
+    - http://homeassistant.local:8123
+    - https://my.home-assistant.io
+
+# Enable Assist & Conversation API
+conversation:
+assist_pipeline:
+
+# Standard includes
+automation: !include automations.yaml
+script: !include scripts.yaml
