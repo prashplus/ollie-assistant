@@ -1,0 +1,141 @@
+# =============================================================================
+# Ollie Grid Connection & Usage - Sample/Trial API & Dashboard Demo Package
+# =============================================================================
+# Polls a local trial JSON API (/config/www/grid_trial_api.json) served at
+# http://127.0.0.1:8123/local/grid_trial_api.json.
+# Swap `resource` below with your real smart-meter or utility REST API later.
+# =============================================================================
+
+rest:
+  - resource: "http://127.0.0.1:8123/local/grid_trial_api.json"
+    scan_interval: 30
+    sensor:
+      - name: "Grid API Telemetry"
+        unique_id: ollie_grid_api_telemetry
+        value_template: "{{ 'Connected' if value_json.grid_connected else 'Disconnected' }}"
+        json_attributes:
+          - utility
+          - meter_id
+          - grid_connected
+          - voltage_v
+          - frequency_hz
+          - power_w
+          - daily_import_kwh
+          - tariff_inr_per_kwh
+          - updated_at
+
+  # Live public online grid API (no API key required) for real-time REST testing
+  - resource: "https://api.carbonintensity.org.uk/intensity"
+    scan_interval: 300
+    sensor:
+      - name: "Live Grid Carbon Intensity"
+        unique_id: ollie_live_grid_carbon_intensity
+        unit_of_measurement: "gCO2/kWh"
+        state_class: measurement
+        icon: mdi:transmission-tower-export
+        value_template: "{{ value_json.data[0].intensity.actual | default(value_json.data[0].intensity.forecast) }}"
+        json_attributes_path: "$.data[0]"
+        json_attributes:
+          - from
+          - to
+          - intensity
+
+# Interactive Dashboard Controls (toggle override to simulate outages/loads)
+input_boolean:
+  grid_demo_override:
+    name: "Grid Demo: Use Dashboard Override"
+    initial: false
+    icon: mdi:tune
+
+  grid_demo_connected:
+    name: "Grid Demo: Simulated Connection"
+    initial: true
+    icon: mdi:transmission-tower
+
+input_number:
+  grid_demo_power_w:
+    name: "Grid Demo: Simulated Load (W)"
+    min: 0
+    max: 10000
+    step: 50
+    initial: 1450
+    unit_of_measurement: "W"
+    icon: mdi:flash
+
+# Dashboard-ready & Energy-Dashboard-compatible Sensors
+template:
+  - binary_sensor:
+      - name: "Grid Connection"
+        unique_id: ollie_grid_connection
+        device_class: power
+        state: >
+          {% if is_state('input_boolean.grid_demo_override', 'on') %}
+            {{ is_state('input_boolean.grid_demo_connected', 'on') }}
+          {% else %}
+            {{ state_attr('sensor.grid_api_telemetry', 'grid_connected') | bool(false) }}
+          {% endif %}
+        attributes:
+          utility: "{{ state_attr('sensor.grid_api_telemetry', 'utility') | default('Trial API') }}"
+          meter_id: "{{ state_attr('sensor.grid_api_telemetry', 'meter_id') | default('DEMO-01') }}"
+
+  - sensor:
+      - name: "Grid Power Usage"
+        unique_id: ollie_grid_power_usage
+        unit_of_measurement: "W"
+        device_class: power
+        state_class: measurement
+        state: >
+          {% if is_state('binary_sensor.grid_connection', 'off') %}
+            0
+          {% elif is_state('input_boolean.grid_demo_override', 'on') %}
+            {{ states('input_number.grid_demo_power_w') | float(0) | round(0) }}
+          {% else %}
+            {{ state_attr('sensor.grid_api_telemetry', 'power_w') | float(0) | round(0) }}
+          {% endif %}
+
+      - name: "Grid Voltage"
+        unique_id: ollie_grid_voltage
+        unit_of_measurement: "V"
+        device_class: voltage
+        state_class: measurement
+        state: >
+          {% if is_state('binary_sensor.grid_connection', 'off') %}
+            0
+          {% else %}
+            {{ state_attr('sensor.grid_api_telemetry', 'voltage_v') | float(230.0) | round(1) }}
+          {% endif %}
+
+      - name: "Grid Frequency"
+        unique_id: ollie_grid_frequency
+        unit_of_measurement: "Hz"
+        device_class: frequency
+        state_class: measurement
+        state: >
+          {% if is_state('binary_sensor.grid_connection', 'off') %}
+            0
+          {% else %}
+            {{ state_attr('sensor.grid_api_telemetry', 'frequency_hz') | float(50.0) | round(2) }}
+          {% endif %}
+
+      - name: "Grid Daily Energy"
+        unique_id: ollie_grid_daily_energy
+        unit_of_measurement: "kWh"
+        device_class: energy
+        state_class: total_increasing
+        state: >
+          {{ state_attr('sensor.grid_api_telemetry', 'daily_import_kwh') | float(0) | round(2) }}
+
+      - name: "Grid Estimated Daily Cost"
+        unique_id: ollie_grid_estimated_daily_cost
+        unit_of_measurement: "INR"
+        device_class: monetary
+        icon: mdi:currency-inr
+        state: >
+          {% set kwh = states('sensor.grid_daily_energy') | float(0) %}
+          {% set rate = state_attr('sensor.grid_api_telemetry', 'tariff_inr_per_kwh') | float(6.75) %}
+          {{ (kwh * rate) | round(2) }}
+
+rest_command:
+  ollie_fetch_grid_trial_api:
+    url: "http://127.0.0.1:8123/local/grid_trial_api.json"
+    method: GET

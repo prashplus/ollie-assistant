@@ -1,0 +1,44 @@
+title: Grid Connection & Usage Demo
+views:
+  - title: Grid Monitor
+    path: grid-monitor
+    icon: mdi:transmission-tower
+    cards:
+      - type: gauge
+        entity: sensor.grid_power_usage
+        name: Live Grid Load
+        min: 0
+        max: 10000
+        severity:
+          green: 0
+          yellow: 3500
+          red: 7000
+
+      - type: entities
+        title: Grid Connection & Usage
+        show_header_toggle: false
+        entities:
+          - entity: binary_sensor.grid_connection
+            name: Grid Connection Status
+          - entity: sensor.grid_power_usage
+            name: Current Power Usage
+          - entity: sensor.grid_voltage
+            name: Grid Voltage
+          - entity: sensor.grid_frequency
+            name: Grid Frequency
+          - entity: sensor.grid_daily_energy
+            name: Daily Energy Import
+          - entity: sensor.grid_estimated_daily_cost
+            name: Estimated Daily Cost (INR)
+          - entity: sensor.live_grid_carbon_intensity
+            name: Live Grid Carbon Intensity (Online API)
+          - type: divider
+          - entity: input_boolean.grid_demo_override
+          - entity: input_boolean.grid_demo_connected
+          - entity: input_number.grid_demo_power_w
+
+      - type: sensor
+        entity: sensor.live_grid_carbon_intensity
+        name: Live Carbon Intensity Trend
+        graph: line
+        hours_to_show: 24

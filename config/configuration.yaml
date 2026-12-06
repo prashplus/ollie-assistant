@@ -37,3 +37,13 @@ assist_pipeline:
 # Standard includes
 automation: !include automations.yaml
 script: !include scripts.yaml
+
+# Reproducible YAML Dashboards
+lovelace:
+  dashboards:
+    grid-demo:
+      mode: yaml
+      title: Grid Demo
+      icon: mdi:transmission-tower
+      show_in_sidebar: true
+      filename: dashboards/grid_demo.yaml

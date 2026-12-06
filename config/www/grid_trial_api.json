@@ -1,0 +1,11 @@
+{
+  "utility": "BESCOM (Trial Demo)",
+  "meter_id": "KA-BLR-0042",
+  "grid_connected": true,
+  "voltage_v": 231.4,
+  "frequency_hz": 50.02,
+  "power_w": 1450,
+  "daily_import_kwh": 8.64,
+  "tariff_inr_per_kwh": 6.75,
+  "updated_at": "2026-12-06T13:30:00+05:30"
+}
